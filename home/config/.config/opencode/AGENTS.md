@@ -69,7 +69,6 @@
 - Never commit unless the user asks. When the user requests per-task commits, commit each task before starting the next.
 - Stage only files for the current task and name them explicitly. Never use `git add .` or `git add -A`.
 - Before each commit, run `git status`, `git diff`, and `git log -10` in full. Read the complete messages. Do not use abbreviated variants.
-- Scan staged files with `key-watch scan $(git diff --cached --name-only)`. Stop and report findings.
 - Never use `--no-verify` unless the user asks.
 - Check signing once per session with `git config commit.gpgsign` and `git config user.signingkey`. If both are set, sign with the configured method and add `--signoff`.
 - Never amend, push, or rewrite history unless the user asks. When asked, do not refuse for that reason alone.
