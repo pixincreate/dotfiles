@@ -337,6 +337,7 @@
     "verilog": true,
     "xml": true,
     "zig": true,
+    "golangci-lint": true,
   },
   // Different settings for specific languages.
   "languages": {
