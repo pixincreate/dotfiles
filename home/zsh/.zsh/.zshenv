@@ -19,10 +19,38 @@ export VISUAL=nvim
 export DISABLE_OPENCOLLECTIVE=1
 export ADBLOCK=1
 
-# Decrypt machine-local secrets if age key and encrypted env exist
-if [[ -f "$HOME/.config/age/key.txt" ]] && [[ -f "$HOME/.zsh/.env.age" ]]; then
-  eval "$(age --decrypt --identity "$HOME/.config/age/key.txt" "$HOME/.zsh/.env.age" 2>/dev/null)"
-fi
+# Read machine-local exports without executing the decrypted file.
+() {
+  emulate -L zsh
+  unsetopt xtrace
+  setopt extendedglob
+
+  local id=$HOME/.config/age/key.txt file=$HOME/.zsh/.env.age
+  local raw line key
+  local -a fields pairs
+
+  [[ -f $id && -f $file ]] || return 0
+  raw=$(age -d -i "$id" "$file") || return 1
+
+  for line in ${(f)raw}; do
+    fields=( ${(Z:C:)line} )
+    (( $#fields )) || continue
+
+    # Accept one export per line. Do not overwrite special Zsh parameters.
+    key=${fields[2]%%=*}
+    if [[ $#fields != 2 || $fields[1] != export ||
+          $fields[2] != [a-zA-Z_][a-zA-Z0-9_]#=* ||
+          ( -n ${(tP)key} && ${(tP)key} != scalar-export ) ]]; then
+      print -u2 'Invalid or reserved variable in .env.age'
+      return 1
+    fi
+
+    pairs+=( "${(Q)fields[2]}" )
+  done
+
+  (( $#pairs )) || return 0
+  typeset -gx -- "${pairs[@]}"
+}
 
 # Prevent OpenCode OTLP export. This also applies to other shell tools.
 unset OTEL_EXPORTER_OTLP_ENDPOINT
