@@ -105,6 +105,8 @@
       "enabled": true,
     },
   },
+  "word_diff_enabled": true,
+  "diff_view_style": "split",
   "colorize_brackets": true,
   "code_lens": "on",
   "toolbar": {
